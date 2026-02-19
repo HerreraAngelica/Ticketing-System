@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ticketing System - Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f2d1a;
+      --bg-2: #1f5a34;
+      --panel: #ffffff;
+      --panel-2: #f6f9f6;
+      --text: #122212;
+      --muted: #425842;
+      --primary: #2f7d32;
+      --accent: #ffd54f;
+      --accent-bg: #fff7d6;
+      --accent-text: #5a4a00;
+      --red: #e53935;
+      --orange: #fb8c00;
+      --border: #e5eee6;
+      --shadow: 0 6px 20px rgba(24,48,24,0.06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 10%, var(--bg-2) 0%, var(--bg) 60%, #0a2a17 100%);
+      color: var(--text);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      grid-template-rows: 64px 1fr;
+      grid-template-areas:
+        "sidebar topbar"
+        "sidebar content";
+      height: 100vh;
+    }
+    .sidebar {
+      grid-area: sidebar;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .menu a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .menu a.active, .menu a:hover {
+      background: var(--panel-2);
+      color: var(--primary);
+    }
+    .topbar {
+      grid-area: topbar;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+    .search {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .dept-select {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .dept-select select {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .search input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .content {
+      grid-area: content;
+      padding: 20px;
+      overflow: auto;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .card .value {
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .card.accent {
+      background: var(--accent-bg);
+      border-color: #ffe082;
+      color: var(--accent-text);
+    }
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    thead th {
+      text-align: left;
+      padding: 14px 12px;
+      background: var(--panel-2);
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    tbody td {
+      border-top: 1px solid var(--border);
+      padding: 14px 12px;
+      font-size: 14px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.2px;
+    }
+    .priority-low { background: #eef4ee; color: var(--muted); }
+    .priority-medium { background: #fff7d6; color: #8a6d00; }
+    .priority-high { background: rgba(251,140,0,0.15); color: var(--orange); }
+    .priority-urgent { background: rgba(229,57,53,0.15); color: var(--red); }
+    .status-open { background: #e8f5e9; color: var(--primary); }
+    .status-pending { background: #fff7d6; color: var(--accent); }
+    .status-resolved { background: #e3f2e7; color: #2f7d32; }
+    .status-closed { background: #f2f5f2; color: var(--muted); }
+    .agent {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6078ea, #17ead9);
+      border: 1px solid var(--border);
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0 14px;
+    }
+    .section-title h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    .action {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--accent);
+      border: none;
+      color: #173517;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .action:hover { filter: brightness(1.05); }
+    .tab { display: none; }
+    .tab.active { display: block; animation: fadeIn 200ms ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .filters { display: flex; gap: 8px; margin-bottom: 12px; }
+    .input, .select {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .kb {
+      display: grid;
+      grid-template-columns: 240px 1fr 1.3fr;
+      gap: 16px;
+    }
+    .kb-cats, .kb-articles, .kb-view {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+    }
+    .kb-cats .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      margin: 6px 6px 0 0;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .kb-cats .chip.active { background: var(--accent-bg); border-color: #ffe082; color: var(--accent-text); }
+    .kb-filter { display: flex; gap: 8px; margin-bottom: 10px; }
+    .kb-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: var(--panel-2);
+    }
+    .kb-title { font-weight: 700; }
+    .kb-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .kb-tags { display: flex; gap: 6px; margin-top: 6px; }
+    .kb-tag { background: #eef4ee; color: var(--muted); padding: 4px 8px; border-radius: 999px; font-size: 11px; }
+    .kb-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .kb-actions button { padding: 6px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); cursor: pointer; }
+    .kb {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 16px;
+    }
+    .kb-cats, .kb-articles, .kb-view {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+    }
+    .chart-card canvas {
+      width: 100%;
+      height: 160px;
+    }
+    @media (max-width: 1200px) {
+      .cards { grid-template-columns: repeat(3, 1fr); }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .kb { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 80px 1fr; }
+      .brand span { display: none; }
+      .menu a span { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 12l5 6L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>SupportDesk</span>
+      </div>
+      <nav class="menu" id="sidebar">
+        <a href="#" data-tab="dashboard" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8v-10h-8v10zm0-18v6h8V3h-8z" fill="currentColor"/></svg><span>Dashboard</span></a>
+        <a href="#" data-tab="tickets"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v2H4V4zm0 6h16v2H4v-2zm0 6h16v2H4v-2z" fill="currentColor"/></svg><span>Tickets</span></a>
+        <a href="#" data-tab="departments"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 4h18v4H3V4zm0 6h18v10H3V10zm4 2v6h4v-6H7zm6 0v6h4v-6h-4z" fill="currentColor"/></svg><span>Departments</span></a>
+        <a href="#" data-tab="customers"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm-9 9a9 9 0 1118 0H3z" fill="currentColor"/></svg><span>Customers</span></a>
+        <a href="#" data-tab="kb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4zM8 9h8" stroke="currentColor" stroke-width="2"/></svg><span>Knowledge Base</span></a>
+        <a href="#" data-tab="reports"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 19h14M7 15v4m5-8v8m5-12v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Reports & Analytics</span></a>
+        <a href="#" data-tab="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zm8.94-3a8.94 8.94 0 01-.7 3.45l2.02 1.57-2 3.46-2.4-1a9.08 9.08 0 01-2.98 1.73l-.36 2.55H11.48l-.36-2.55a9.08 9.08 0 01-2.98-1.73l-2.4 1-2-3.46 2.02-1.57a8.94 8.94 0 01-.7-3.45c0-1.19.23-2.33.7-3.45L2.74 6.53l2-3.46 2.4 1A9.08 9.08 0 0110.12 2.34l.36-2.55h3.04l.36 2.55c1.06.32 2.06.83 2.98 1.73l2.4-1 2 3.46-2.02 1.57c.47 1.12.7 2.26.7 3.45z" fill="currentColor"/></svg><span>Settings</span></a>
+      </nav>
+    </aside>
+    <header class="topbar">
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M11 19a8 8 0 100-16 8 8 0 000 16zm8-1l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="search" type="search" placeholder="Search tickets, customers, agents">
+      </div>
+      <div class="dept-select">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 6h18v4H3V6zm0 8h18v4H3v-4z" fill="currentColor"/></svg>
+        <select id="dept-select">
+          <option value="">All Departments</option>
+          <option>IT</option>
+          <option>HR</option>
+          <option>Finance</option>
+          <option>Sales</option>
+          <option>Support</option>
+        </select>
+      </div>
+      <button class="icon-btn" title="Notifications">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 22a2 2 0 002-2H10a2 2 0 002 2zm6-6V9a6 6 0 10-12 0v7L4 18v2h16v-2l-2-2z" fill="currentColor"/></svg>
+      </button>
+      <button class="icon-btn" title="Profile">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm-9 9a9 9 0 1118 0H3z" fill="currentColor"/></svg>
+      </button>
+    </header>
+    <main class="content">
+      <section id="tab-dashboard" class="tab active">
+        <div class="cards">
+          <div class="card accent"><div class="label">Total Tickets</div><div class="value" id="metric-total">0</div></div>
+          <div class="card accent"><div class="label">Open Tickets</div><div class="value" id="metric-open">0</div></div>
+          <div class="card accent"><div class="label">Pending Tickets</div><div class="value" id="metric-pending">0</div></div>
+          <div class="card accent"><div class="label">Resolved Tickets</div><div class="value" id="metric-resolved">0</div></div>
+          <div class="card accent"><div class="label">Customer Satisfaction</div><div class="value" id="metric-satisfaction">0%</div></div>
+          <div class="card accent"><div class="label">SLA Compliance</div><div class="value" id="metric-sla">0%</div></div>
+          <div class="card accent"><div class="label">Avg Response</div><div class="value" id="metric-response">0m</div></div>
+        </div>
+        <div class="grid">
+          <div class="card chart-card"><div class="label">Tickets per Department</div><canvas id="chart-dept"></canvas></div>
+          <div class="card chart-card"><div class="label">Monthly Ticket Trends</div><canvas id="chart-month"></canvas></div>
+          <div class="card chart-card"><div class="label">Resolution Rate by Team</div><canvas id="chart-resolution"></canvas></div>
+        </div>
+      </section>
+      <section id="tab-tickets" class="tab">
+        <div class="section-title"><h2>Tickets</h2></div>
+        <div class="filters">
+          <input id="ticket-search" class="input" type="search" placeholder="Search tickets">
+          <select id="filter-dept" class="select">
+            <option value="">All Departments</option>
+            <option>IT</option><option>HR</option><option>Finance</option><option>Sales</option><option>Support</option>
+          </select>
+          <select id="filter-status" class="select">
+            <option value="">All Status</option>
+            <option>Open</option><option>Pending</option><option>Resolved</option><option>Closed</option>
+          </select>
+          <select id="filter-priority" class="select">
+            <option value="">All Priority</option>
+            <option>Low</option><option>Medium</option><option>High</option><option>Urgent</option>
+          </select>
+          <input id="filter-date-start" class="input" type="date">
+          <input id="filter-date-end" class="input" type="date">
+        </div>
+        <div class="actions">
+          <select id="transfer-dept" class="select">
+            <option value="">Transfer to...</option>
+            <option>IT</option><option>HR</option><option>Finance</option><option>Sales</option><option>Support</option>
+          </select>
+          <button class="action" id="transfer-btn">Transfer Selected</button>
+        </div>
+        <div class="table-wrap">
+          <table id="ticket-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Ticket ID</th>
+                <th>Subject</th>
+                <th>Department</th>
+                <th>Customer Name</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Assigned Agent</th>
+                <th>Date Created</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="tab-departments" class="tab">
+        <div class="section-title"><h2>Departments</h2></div>
+        <div class="grid" id="departments-grid"></div>
+      </section>
+      <section id="tab-customers" class="tab">
+        <div class="section-title"><h2>Customers</h2></div>
+        <div class="filters">
+          <input id="customer-search" class="input" type="search" placeholder="Search customers">
+        </div>
+        <div class="grid" id="customer-cards"></div>
+      </section>
+      <section id="tab-kb" class="tab">
+        <div class="section-title"><h2>Knowledge Base</h2></div>
+        <div class="kb">
+          <div class="kb-cats" id="kb-cats"></div>
+          <div class="kb-articles">
+            <div class="kb-filter">
+              <input id="kb-search" class="input" type="search" placeholder="Search title or content">
+              <select id="kb-dept" class="select">
+                <option value="">All Departments</option>
+                <option>IT</option><option>HR</option><option>Finance</option><option>Sales</option><option>Support</option>
+              </select>
+            </div>
+            <div id="kb-list"></div>
+          </div>
+          <div class="kb-view" id="kb-view"></div>
+        </div>
+      </section>
+      <section id="tab-reports" class="tab">
+        <div class="section-title"><h2>Reports</h2></div>
+        <div class="grid">
+          <div class="card chart-card"><div class="label">Tickets per Day</div><canvas id="chart-day"></canvas></div>
+          <div class="card chart-card"><div class="label">Agent Performance</div><canvas id="chart-agent"></canvas></div>
+          <div class="card chart-card"><div class="label">Satisfaction Trend</div><canvas id="chart-satisfaction"></canvas></div>
+        </div>
+      </section>
+      <section id="tab-settings" class="tab">
+        <div class="section-title"><h2>Settings</h2></div>
+        <div class="grid">
+          <div class="card">
+            <div class="label">Roles</div>
+            <div class="filters">
+              <input id="role-input" class="input" placeholder="New role">
+              <button class="action" id="role-add">Add</button>
+            </div>
+            <ul id="role-list"></ul>
+          </div>
+          <div class="card">
+            <div class="label">Ticket Fields</div>
+            <label><input type="checkbox" id="toggle-customer" checked> Customer</label>
+            <label><input type="checkbox" id="toggle-priority" checked> Priority</label>
+            <label><input type="checkbox" id="toggle-status" checked> Status</label>
+            <label><input type="checkbox" id="toggle-agent" checked> Agent</label>
+          </div>
+          <div class="card">
+            <div class="label">Theme Colors</div>
+            <div class="filters">
+              <label>Green <input type="color" id="color-green" value="#2e7d32"></label>
+              <label>Yellow <input type="color" id="color-yellow" value="#fbc02d"></label>
+            </div>
+            <button class="action" id="theme-apply">Apply</button>
+          </div>
+          <div class="card">
+            <div class="label">Access Control</div>
+            <div class="filters">
+              <label>
+                Role
+                <select id="access-role" class="select">
+                  <option>Admin</option>
+                  <option>Manager</option>
+                  <option>Agent</option>
+                  <option>Viewer</option>
+                </select>
+              </label>
+              <label>
+                Assigned Department
+                <select id="access-dept" class="select">
+                  <option value="">None</option>
+                  <option>IT</option>
+                  <option>HR</option>
+                  <option>Finance</option>
+                  <option>Sales</option>
+                  <option>Support</option>
+                </select>
+              </label>
+            </div>
+            <button class="action" id="access-apply">Apply Access</button>
+          </div>
+          <div class="card">
+            <div class="label">System Preferences</div>
+            <div class="filters">
+              <label><input type="checkbox" id="pref-compact"> Compact table</label>
+              <label style="margin-left:8px;">
+                Date format
+                <select id="pref-date" class="select">
+                  <option value="iso">ISO (YYYY-MM-DD)</option>
+                  <option value="locale">Locale</option>
+                </select>
+              </label>
+            </div>
+            <button class="action" id="prefs-apply">Save Preferences</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    const tickets = [
+      {id: 1024, subject: "Login failure on SSO", department: "IT", customer: "Acme Corp", priority: "Urgent", status: "Open", agent: "Alice", created: "2026-02-10", responseMins: 12, satisfaction: 0.92},
+      {id: 1025, subject: "Payroll update issue", department: "HR", customer: "Globex", priority: "High", status: "Pending", agent: "Bob", created: "2026-02-09", responseMins: 43, satisfaction: 0.88},
+      {id: 1026, subject: "Budget report mismatch", department: "Finance", customer: "Initech", priority: "Low", status: "Resolved", agent: "Carol", created: "2026-02-08", responseMins: 25, satisfaction: 0.95},
+      {id: 1027, subject: "CRM leads not syncing", department: "Sales", customer: "Soylent", priority: "High", status: "Open", agent: "Dan", created: "2026-02-11", responseMins: 18, satisfaction: 0.9},
+      {id: 1028, subject: "Password reset not working", department: "Support", customer: "Umbrella", priority: "Medium", status: "Closed", agent: "Eve", created: "2026-02-06", responseMins: 31, satisfaction: 0.85},
+      {id: 1029, subject: "HR portal timeout", department: "HR", customer: "Vehement", priority: "Urgent", status: "Pending", agent: "Frank", created: "2026-02-13", responseMins: 9, satisfaction: 0.87},
+      {id: 1030, subject: "Webhook 500 errors", department: "IT", customer: "Stark Industries", priority: "High", status: "Resolved", agent: "Grace", created: "2026-02-07", responseMins: 22, satisfaction: 0.93},
+      {id: 1031, subject: "Discount rules wrong", department: "Sales", customer: "Hooli", priority: "Medium", status: "Open", agent: "Henry", created: "2026-02-12", responseMins: 17, satisfaction: 0.89},
+      {id: 1032, subject: "Invoice export fails", department: "Finance", customer: "Massive Dynamic", priority: "High", status: "Closed", agent: "Ivy", created: "2026-02-05", responseMins: 35, satisfaction: 0.84},
+      {id: 1033, subject: "Email notifications delayed", department: "Support", customer: "Wonka", priority: "Low", status: "Pending", agent: "Jack", created: "2026-02-09", responseMins: 28, satisfaction: 0.9},
+      {id: 1034, subject: "Dashboard chart wrong values", department: "IT", customer: "Cyberdyne", priority: "Medium", status: "Resolved", agent: "Kate", created: "2026-02-08", responseMins: 21, satisfaction: 0.92},
+      {id: 1035, subject: "SSL certificate warning", department: "Support", customer: "Wayne Enterprises", priority: "Urgent", status: "Open", agent: "Leo", created: "2026-02-14", responseMins: 7, satisfaction: 0.96}
+    ];
+    const departments = ["IT","HR","Finance","Sales","Support"];
+    let currentDept = "";
+    const defaultRoles = ["Admin","Manager","Agent","Viewer"];
+    let access = {role: "Admin", dept: ""};
+    const customers = [
+      {name: "Acme Corp", contact: "support@acme.com", phone: "+1 555-1001", tickets: [1024]},
+      {name: "Globex", contact: "help@globex.com", phone: "+1 555-1002", tickets: [1025]},
+      {name: "Initech", contact: "it@initech.com", phone: "+1 555-1003", tickets: [1026]},
+      {name: "Soylent", contact: "ops@soylent.com", phone: "+1 555-1004", tickets: [1027]},
+      {name: "Umbrella", contact: "service@umbrella.com", phone: "+1 555-1005", tickets: [1028]},
+      {name: "Vehement", contact: "it@vehement.com", phone: "+1 555-1006", tickets: [1029]},
+      {name: "Stark Industries", contact: "devops@stark.com", phone: "+1 555-1007", tickets: [1030]},
+      {name: "Hooli", contact: "support@hooli.com", phone: "+1 555-1008", tickets: [1031]},
+      {name: "Massive Dynamic", contact: "labs@massivedyn.com", phone: "+1 555-1009", tickets: [1032]},
+      {name: "Wonka", contact: "factory@wonka.com", phone: "+1 555-1010", tickets: [1033]},
+      {name: "Cyberdyne", contact: "systems@cyberdyne.com", phone: "+1 555-1011", tickets: [1034]},
+      {name: "Wayne Enterprises", contact: "secops@wayne.com", phone: "+1 555-1012", tickets: [1035]}
+    ];
+    const kbData = {
+      categories: ["Getting Started", "Troubleshooting", "Billing", "Security", "Integrations"],
+      articles: [
+        {id: "a1", title: "Reset Password", cat: "Troubleshooting", dept: "Support", author: "Helpdesk Team", updated: "2026-01-15", tags: ["Account","Login"], body: "Use the 'Forgot Password' link on the sign-in page. Enter your email address and follow the instructions sent to your inbox. If you do not receive the email, check spam or contact Support."},
+        {id: "a2", title: "Configure SSO", cat: "Security", dept: "IT", author: "Security Team", updated: "2026-02-03", tags: ["SSO","Security","OAuth"], body: "To configure SSO, navigate to Settings → Security → SSO. Select your provider (Okta, Azure AD, Google Workspace), add the issuer and audience values, then upload the metadata file. Test the connection before enabling for users."},
+        {id: "a3", title: "Webhook Setup", cat: "Integrations", dept: "IT", author: "Platform Team", updated: "2026-01-28", tags: ["API","Webhooks"], body: "Create a webhook endpoint and verify HTTPS is enabled. In Settings → Integrations → Webhooks, add your endpoint URL and secret token. Choose events to subscribe (ticket.created, ticket.updated). Verify by sending a test event."},
+        {id: "a4", title: "Invoice FAQs", cat: "Billing", dept: "Finance", author: "Finance Ops", updated: "2026-01-20", tags: ["Billing","Invoices"], body: "Invoices are generated on the first business day of each month. Payment methods include credit card and ACH. For disputes, contact Finance within 30 days. VAT IDs can be added in Billing Settings."},
+        {id: "a5", title: "New User Guide", cat: "Getting Started", dept: "HR", author: "HR Onboarding", updated: "2026-02-10", tags: ["Onboarding","Get Started"], body: "Welcome to the platform. Start by updating your profile, reviewing the Acceptable Use Policy, and completing onboarding tasks assigned by HR. Visit the Knowledge Base for learning materials and best practices."}
+      ]
+    };
+    function clsForPriority(p) {
+      const v = p.toLowerCase();
+      if (v === "low") return "priority-low";
+      if (v === "medium") return "priority-medium";
+      if (v === "high") return "priority-high";
+      return "priority-urgent";
+    }
+    function clsForStatus(s) {
+      switch (s.toLowerCase()) {
+        case "open": return "status-open";
+        case "pending": return "status-pending";
+        case "resolved": return "status-resolved";
+        default: return "status-closed";
+      }
+    }
+    function renderTickets(rows) {
+      const tbody = document.querySelector("#ticket-table tbody");
+      tbody.innerHTML = "";
+      rows.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="checkbox" class="sel" data-id="${r.id}"></td>
+          <td>${r.id}</td>
+          <td>${r.subject}</td>
+          <td class="col-dept">${r.department}</td>
+          <td class="col-customer">${r.customer}</td>
+          <td class="col-priority"><span class="badge ${clsForPriority(r.priority)}">${r.priority}</span></td>
+          <td class="col-status"><span class="badge ${clsForStatus(r.status)}">${r.status}</span></td>
+          <td class="col-agent">${r.agent}</td>
+          <td>${r.created}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+    function ticketMetrics(rows) {
+      document.getElementById("metric-total").textContent = rows.length;
+      const openCount = rows.filter(r => r.status.toLowerCase() === "open").length;
+      const pendingCount = rows.filter(r => r.status.toLowerCase() === "pending").length;
+      const resolvedCount = rows.filter(r => r.status.toLowerCase() === "resolved").length;
+      document.getElementById("metric-open").textContent = openCount;
+      document.getElementById("metric-pending").textContent = pendingCount;
+      document.getElementById("metric-resolved").textContent = resolvedCount;
+      const avgSat = Math.round((rows.reduce((a, b) => a + (b.satisfaction || 0), 0) / rows.length) * 100);
+      document.getElementById("metric-satisfaction").textContent = `${isFinite(avgSat) ? avgSat : 0}%`;
+      const avgResp = Math.round(rows.reduce((a, b) => a + (b.responseMins || 0), 0) / rows.length);
+      const slaThresh = 30;
+      const resolved = rows.filter(r => r.status.toLowerCase() === "resolved");
+      const slaGood = resolved.filter(r => (r.responseMins || 0) <= slaThresh).length;
+      const slaRate = Math.round((resolved.length ? (slaGood / resolved.length) : 0) * 100);
+      document.getElementById("metric-response").textContent = `${isFinite(avgResp) ? avgResp : 0}m`;
+      document.getElementById("metric-sla").textContent = `${isFinite(slaRate) ? slaRate : 0}%`;
+    }
+    function filterTicketRows(q, base, fd, fs, fp, ds, de) {
+      const s = q.trim().toLowerCase();
+      return base.filter(r => {
+        const okD = fd ? r.department.toLowerCase() === fd.toLowerCase() : true;
+        const okS = fs ? r.status.toLowerCase() === fs.toLowerCase() : true;
+        const okP = fp ? r.priority.toLowerCase() === fp.toLowerCase() : true;
+        const okDate = (() => {
+          if (!ds && !de) return true;
+          const d = new Date(r.created);
+          const sOk = ds ? d >= new Date(ds) : true;
+          const eOk = de ? d <= new Date(de) : true;
+          return sOk && eOk;
+        })();
+        const okQ = !s || String(r.id).includes(s) || r.subject.toLowerCase().includes(s) || r.customer.toLowerCase().includes(s) || r.agent.toLowerCase().includes(s) || r.department.toLowerCase().includes(s);
+        return okD && okS && okP && okDate && okQ;
+      });
+    }
+    function baseTickets() {
+      const allowed = allowedDepartmentsFor(access.role, access.dept);
+      const pool = tickets.filter(t => allowed.includes(t.department));
+      return currentDept ? pool.filter(t => t.department === currentDept) : pool;
+    }
+    function renderCustomers(rows) {
+      const wrap = document.getElementById("customer-cards");
+      wrap.innerHTML = "";
+      rows.forEach(c => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const tks = c.tickets.map(id => tickets.find(t => t.id === id)).filter(Boolean);
+        const count = tks.length;
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:700">${c.name}</div>
+              <div style="color:var(--muted);font-size:13px">${c.contact} • ${c.phone}</div>
+            </div>
+            <div class="badge status-open">${count} tickets</div>
+          </div>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table>
+              <thead><tr><th>ID</th><th>Subject</th><th>Status</th><th>Agent</th></tr></thead>
+              <tbody>${tks.map(t => `<tr><td>${t.id}</td><td>${t.subject}</td><td><span class="badge ${clsForStatus(t.status)}">${t.status}</span></td><td>${t.agent}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+        `;
+        wrap.appendChild(card);
+      });
+    }
+    function renderKB(cats, articles, selectedCat, query) {
+      const catsEl = document.getElementById("kb-cats");
+      const listEl = document.getElementById("kb-list");
+      const viewEl = document.getElementById("kb-view");
+      const deptSel = document.getElementById("kb-dept");
+      const allowed = allowedDepartmentsFor(access.role, access.dept);
+      const deptFilter = deptSel ? deptSel.value : "";
+      const filtered = articles.filter(a => {
+        const byCat = !selectedCat || a.cat === selectedCat;
+        const byDept = deptFilter ? a.dept === deptFilter : true;
+        const byAccess = allowed.includes(a.dept);
+        const q = (query || "").trim().toLowerCase();
+        const byQuery = !q || a.title.toLowerCase().includes(q) || a.body.toLowerCase().includes(q) || (a.tags||[]).some(t => t.toLowerCase().includes(q));
+        return byCat && byDept && byAccess && byQuery;
+      });
+      const counts = Object.fromEntries(cats.map(c => [c, filtered.filter(a => a.cat === c).length]));
+      catsEl.innerHTML = cats.map(c => `<div class="chip ${selectedCat===c?'active':''}" data-cat="${c}">${c} <span style="color:var(--muted)">(${counts[c]})</span></div>`).join("");
+      listEl.innerHTML = filtered.map(a => {
+        const readMin = Math.max(1, Math.round(a.body.split(/\s+/).length / 200));
+        const tags = (a.tags||[]).map(t => `<span class="kb-tag">${t}</span>`).join("");
+        return `
+          <div class="kb-card" data-article="${a.id}">
+            <div class="kb-title">${a.title}</div>
+            <div class="kb-meta">${a.cat} • ${a.dept} • ${a.author} • ${a.updated} • ${readMin} min</div>
+            <div class="kb-tags">${tags}</div>
+            <div class="kb-meta">${a.body.slice(0,140)}...</div>
+          </div>
+        `;
+      }).join("");
+      listEl.querySelectorAll("[data-article]").forEach(el => {
+        el.addEventListener("click", () => {
+          const art = articles.find(x => x.id === el.getAttribute("data-article"));
+          const key = "kbHelpfulness";
+          const stats = JSON.parse(localStorage.getItem(key) || "{}");
+          const h = stats[art.id]?.h || 0;
+          const n = stats[art.id]?.n || 0;
+          const tags = (art.tags||[]).map(t => `<span class="kb-tag">${t}</span>`).join("");
+          const readMin = Math.max(1, Math.round(art.body.split(/\s+/).length / 200));
+          viewEl.innerHTML = `
+            <div class="kb-title">${art.title}</div>
+            <div class="kb-meta">${art.cat} • ${art.dept} • ${art.author} • ${art.updated} • ${readMin} min</div>
+            <div class="kb-tags">${tags}</div>
+            <div style="margin-top:10px;color:var(--text)">${art.body}</div>
+            <div class="kb-actions">
+              <button id="kb-helpful">Helpful (${h})</button>
+              <button id="kb-nothelpful">Not Helpful (${n})</button>
+            </div>
+          `;
+          const up = document.getElementById("kb-helpful");
+          const dn = document.getElementById("kb-nothelpful");
+          if (up) up.onclick = () => {
+            const s = JSON.parse(localStorage.getItem(key) || "{}");
+            const cur = s[art.id] || {h:0,n:0};
+            cur.h += 1; s[art.id] = cur;
+            localStorage.setItem(key, JSON.stringify(s));
+            renderKB(cats, articles, selectedCat, query);
+          };
+          if (dn) dn.onclick = () => {
+            const s = JSON.parse(localStorage.getItem(key) || "{}");
+            const cur = s[art.id] || {h:0,n:0};
+            cur.n += 1; s[art.id] = cur;
+            localStorage.setItem(key, JSON.stringify(s));
+            renderKB(cats, articles, selectedCat, query);
+          };
+        });
+      });
+      catsEl.querySelectorAll("[data-cat]").forEach(el => {
+        el.addEventListener("click", () => {
+          renderKB(cats, articles, el.getAttribute("data-cat"), document.getElementById("kb-search").value);
+        });
+      });
+    }
+    function drawBar(canvas, labels, values, color) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width = canvas.clientWidth;
+      const h = canvas.height = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      const max = Math.max(...values, 1);
+      const barW = (w - 40) / values.length;
+      values.forEach((v, i) => {
+        const x = 20 + i * barW + 6;
+        const bh = (h - 30) * (v / max);
+        ctx.fillStyle = color;
+        ctx.fillRect(x, h - 10 - bh, barW - 12, bh);
+        ctx.fillStyle = "#516551";
+        ctx.font = "12px sans-serif";
+        ctx.fillText(labels[i], x, h - 2);
+      });
+    }
+    function drawLine(canvas, labels, values, color) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width = canvas.clientWidth;
+      const h = canvas.height = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      const max = Math.max(...values, 1);
+      const step = (w - 40) / (values.length - 1);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      values.forEach((v, i) => {
+        const x = 20 + i * step;
+        const y = h - 10 - (h - 30) * (v / max);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.fillStyle = "#516551";
+      ctx.font = "12px sans-serif";
+      labels.forEach((l, i) => {
+        const x = 20 + i * step;
+        ctx.fillText(l, x - 8, h - 2);
+      });
+    }
+    function drawPie(canvas, labels, values, colors) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width = canvas.clientWidth;
+      const h = canvas.height = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      const total = values.reduce((a,b) => a + b, 0) || 1;
+      let start = -Math.PI / 2;
+      const r = Math.min(w, h) / 2 - 10;
+      const cx = w / 2, cy = h / 2;
+      values.forEach((v, i) => {
+        const ang = (v / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, start + ang);
+        ctx.closePath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        start += ang;
+      });
+    }
+    function updateCharts() {
+      const base = baseTickets();
+      const deptVals = departments.map(d => base.filter(t => t.department === d).length);
+      drawBar(document.getElementById("chart-dept"), departments, deptVals, "#2e7d32");
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const byMonth = months.map(m => base.filter(t => new Date(t.created).toLocaleString(undefined,{month:"short"}) === m).length);
+      drawLine(document.getElementById("chart-month"), months, byMonth, "#fbc02d");
+      const teams = departments;
+      const resolvedByTeam = teams.map(d => base.filter(t => t.department === d && t.status === "Resolved").length);
+      drawPie(document.getElementById("chart-resolution"), teams, resolvedByTeam, ["#fbc02d","#ffd54f","#ffe082","#2e7d32","#66bb6a"]);
+    }
+    function applySettings() {
+      const showCustomer = document.getElementById("toggle-customer").checked;
+      const showPriority = document.getElementById("toggle-priority").checked;
+      const showStatus = document.getElementById("toggle-status").checked;
+      const showAgent = document.getElementById("toggle-agent").checked;
+      document.querySelectorAll(".col-dept").forEach(el => el.style.display = "");
+      document.querySelectorAll(".col-customer").forEach(el => el.style.display = showCustomer ? "" : "none");
+      document.querySelectorAll(".col-priority").forEach(el => el.style.display = showPriority ? "" : "none");
+      document.querySelectorAll(".col-status").forEach(el => el.style.display = showStatus ? "" : "none");
+      document.querySelectorAll(".col-agent").forEach(el => el.style.display = showAgent ? "" : "none");
+      localStorage.setItem("fields", JSON.stringify({showCustomer, showPriority, showStatus, showAgent}));
+    }
+    function initRoles() {
+      const list = document.getElementById("role-list");
+      const roles = JSON.parse(localStorage.getItem("roles") || "[]");
+      list.innerHTML = roles.map((r, i) => `<li>${r} <button class="action" data-rm="${i}">Remove</button></li>`).join("");
+      list.querySelectorAll("[data-rm]").forEach(el => el.addEventListener("click", () => {
+        const idx = Number(el.getAttribute("data-rm"));
+        roles.splice(idx,1);
+        localStorage.setItem("roles", JSON.stringify(roles));
+        initRoles();
+      }));
+      document.getElementById("role-add").onclick = () => {
+        const val = document.getElementById("role-input").value.trim();
+        if (!val) return;
+        roles.push(val);
+        localStorage.setItem("roles", JSON.stringify(roles));
+        document.getElementById("role-input").value = "";
+        initRoles();
+      };
+    }
+    function initTheme() {
+      const saved = JSON.parse(localStorage.getItem("theme") || "{}");
+      if (saved.green) document.getElementById("color-green").value = saved.green;
+      if (saved.yellow) document.getElementById("color-yellow").value = saved.yellow;
+      if (saved.green) document.documentElement.style.setProperty("--primary", saved.green);
+      if (saved.yellow) document.documentElement.style.setProperty("--accent", saved.yellow);
+      document.getElementById("theme-apply").onclick = () => {
+        const g = document.getElementById("color-green").value;
+        const y = document.getElementById("color-yellow").value;
+        document.documentElement.style.setProperty("--primary", g);
+        document.documentElement.style.setProperty("--accent", y);
+        localStorage.setItem("theme", JSON.stringify({green: g, yellow: y}));
+      };
+    }
+    function allowedDepartmentsFor(role, dep) {
+      if (role === "Admin") return departments.slice();
+      if (role === "Manager") return dep ? [dep] : [];
+      if (role === "Agent") return dep ? [dep] : [];
+      return dep ? [dep] : [];
+    }
+    function canTransfer(role) {
+      if (role === "Admin") return true;
+      if (role === "Manager") return true;
+      return false;
+    }
+    function loadAccess() {
+      const saved = JSON.parse(localStorage.getItem("access") || "{}");
+      if (saved.role) access.role = saved.role;
+      if (saved.dept !== undefined) access.dept = saved.dept;
+      const rSel = document.getElementById("access-role");
+      const dSel = document.getElementById("access-dept");
+      if (rSel) rSel.value = access.role;
+      if (dSel) dSel.value = access.dept || "";
+      applyAccessVisibility();
+    }
+    function applyAccessVisibility() {
+      const allowed = allowedDepartmentsFor(access.role, access.dept);
+      document.querySelectorAll("#dept-select option").forEach(opt => {
+        if (!opt.value) return;
+        opt.hidden = !allowed.includes(opt.value);
+      });
+      const fdSel = document.getElementById("filter-dept");
+      if (fdSel) {
+        fdSel.querySelectorAll("option").forEach(opt => {
+          if (!opt.value) return;
+          opt.hidden = !allowed.includes(opt.value);
+        });
+      }
+      const btn = document.getElementById("transfer-btn");
+      if (btn) {
+        btn.disabled = !canTransfer(access.role);
+        btn.title = canTransfer(access.role) ? "Transfer Selected" : "Transfer restricted by role";
+      }
+      document.querySelectorAll(".sel").forEach(cb => {
+        cb.disabled = !canTransfer(access.role);
+      });
+    }
+    function initAccessControl() {
+      loadAccess();
+      const rSel = document.getElementById("access-role");
+      const dSel = document.getElementById("access-dept");
+      const apply = document.getElementById("access-apply");
+      if (apply) {
+        apply.onclick = () => {
+          access.role = rSel.value;
+          access.dept = dSel.value || "";
+          localStorage.setItem("access", JSON.stringify(access));
+          if (currentDept && !allowedDepartmentsFor(access.role, access.dept).includes(currentDept)) {
+            currentDept = "";
+            const topSel = document.getElementById("dept-select");
+            const filtSel = document.getElementById("filter-dept");
+            if (topSel) topSel.value = "";
+            if (filtSel) filtSel.value = "";
+          }
+          updateAll();
+          applyAccessVisibility();
+        };
+      }
+    }
+    function initKB() {
+      renderKB(kbData.categories, kbData.articles, "", "");
+      document.getElementById("kb-search").addEventListener("input", (e) => {
+        renderKB(kbData.categories, kbData.articles, "", e.target.value);
+      });
+      const kbDept = document.getElementById("kb-dept");
+      if (kbDept) kbDept.addEventListener("change", () => {
+        renderKB(kbData.categories, kbData.articles, "", document.getElementById("kb-search").value);
+      });
+    }
+    function initSidebar() {
+      document.querySelectorAll("#sidebar a").forEach(a => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          document.querySelectorAll("#sidebar a").forEach(x => x.classList.remove("active"));
+          a.classList.add("active");
+          const tab = a.getAttribute("data-tab");
+          document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+          document.getElementById("tab-" + tab).classList.add("active");
+        });
+      });
+    }
+    function initTopSearch() {
+      const topSearch = document.getElementById("search");
+      topSearch.addEventListener("input", () => {
+        if (document.getElementById("tab-tickets").classList.contains("active")) {
+          const rows = filterTicketRows(topSearch.value, baseTickets(), document.getElementById("filter-dept").value, document.getElementById("filter-status").value, document.getElementById("filter-priority").value, document.getElementById("filter-date-start").value, document.getElementById("filter-date-end").value);
+          renderTickets(rows);
+        } else if (document.getElementById("tab-customers").classList.contains("active")) {
+          const s = topSearch.value.trim().toLowerCase();
+          const rows = customers.filter(c => !s || c.name.toLowerCase().includes(s) || c.contact.toLowerCase().includes(s));
+          renderCustomers(rows);
+        } else if (document.getElementById("tab-kb").classList.contains("active")) {
+          renderKB(kbData.categories, kbData.articles, "", topSearch.value);
+        }
+      });
+      document.getElementById("dept-select").addEventListener("change", (e) => {
+        currentDept = e.target.value;
+        updateAll();
+      });
+      applyAccessVisibility();
+    }
+    function initTickets() {
+      renderTickets(baseTickets());
+      ticketMetrics(baseTickets());
+      updateCharts();
+      const ts = document.getElementById("ticket-search");
+      const fd = document.getElementById("filter-dept");
+      const fs = document.getElementById("filter-status");
+      const fp = document.getElementById("filter-priority");
+      const ds = document.getElementById("filter-date-start");
+      const de = document.getElementById("filter-date-end");
+      function update() {
+        const rows = filterTicketRows(ts.value, baseTickets(), fd.value, fs.value, fp.value, ds.value, de.value);
+        renderTickets(rows);
+      }
+      ts.addEventListener("input", update);
+      fd.addEventListener("change", update);
+      fs.addEventListener("change", update);
+      fp.addEventListener("change", update);
+      ds.addEventListener("change", update);
+      de.addEventListener("change", update);
+      document.getElementById("transfer-btn").addEventListener("click", () => {
+        const target = document.getElementById("transfer-dept").value;
+        if (!target) return;
+        if (!canTransfer(access.role)) return;
+        if (access.role === "Manager" && access.dept && target !== access.dept) return;
+        const ids = Array.from(document.querySelectorAll(".sel:checked")).map(el => Number(el.getAttribute("data-id")));
+        tickets.forEach(t => { if (ids.includes(t.id)) t.department = target; });
+        updateAll();
+      });
+      applyAccessVisibility();
+    }
+    function initCustomers() {
+      renderCustomers(customers);
+      document.getElementById("customer-search").addEventListener("input", (e) => {
+        const s = e.target.value.trim().toLowerCase();
+        renderCustomers(customers.filter(c => !s || c.name.toLowerCase().includes(s)));
+      });
+    }
+    function restoreFields() {
+      try {
+        const f = JSON.parse(localStorage.getItem("fields") || "{}");
+        if ("showCustomer" in f) document.getElementById("toggle-customer").checked = f.showCustomer;
+        if ("showPriority" in f) document.getElementById("toggle-priority").checked = f.showPriority;
+        if ("showStatus" in f) document.getElementById("toggle-status").checked = f.showStatus;
+        if ("showAgent" in f) document.getElementById("toggle-agent").checked = f.showAgent;
+      } catch {}
+    }
+    function initSettings() {
+      restoreFields();
+      applySettings();
+      ["toggle-customer","toggle-priority","toggle-status","toggle-agent"].forEach(id => {
+        document.getElementById(id).addEventListener("change", applySettings);
+      });
+      initRoles();
+      initTheme();
+      initPreferences();
+      initAccessControl();
+    }
+    function initPreferences() {
+      const saved = JSON.parse(localStorage.getItem("prefs") || "{}");
+      const compact = !!saved.compact;
+      const dateFmt = saved.date || "iso";
+      document.getElementById("pref-compact").checked = compact;
+      document.getElementById("pref-date").value = dateFmt;
+      applyPreferences(compact, dateFmt);
+      document.getElementById("prefs-apply").onclick = () => {
+        const c = document.getElementById("pref-compact").checked;
+        const d = document.getElementById("pref-date").value;
+        localStorage.setItem("prefs", JSON.stringify({compact: c, date: d}));
+        applyPreferences(c, d);
+      };
+      document.getElementById("pref-compact").addEventListener("change", () => {
+        const c = document.getElementById("pref-compact").checked;
+        const d = document.getElementById("pref-date").value;
+        localStorage.setItem("prefs", JSON.stringify({compact: c, date: d}));
+        applyPreferences(c, d);
+      });
+      document.getElementById("pref-date").addEventListener("change", () => {
+        const c = document.getElementById("pref-compact").checked;
+        const d = document.getElementById("pref-date").value;
+        localStorage.setItem("prefs", JSON.stringify({compact: c, date: d}));
+        applyPreferences(c, d);
+      });
+    }
+    function applyPreferences(compact, dateFmt) {
+      document.querySelectorAll("tbody td, thead th").forEach(el => el.style.padding = compact ? "8px 10px" : "14px 12px");
+      renderTickets(formatTicketDates(tickets, dateFmt));
+    }
+    function formatTicketDates(rows, dateFmt) {
+      return rows.map(r => {
+        const d = new Date(r.created);
+        const created = dateFmt === "locale" ? d.toLocaleDateString() : r.created;
+        return {...r, created};
+      });
+    }
+    function renderDepartments() {
+      const grid = document.getElementById("departments-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      const allowed = allowedDepartmentsFor(access.role, access.dept);
+      departments.filter(dep => allowed.includes(dep)).forEach(dep => {
+        const rows = tickets.filter(t => t.department === dep);
+        const open = rows.filter(t => t.status === "Open").length;
+        const pending = rows.filter(t => t.status === "Pending").length;
+        const resolved = rows.filter(t => t.status === "Resolved").length;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.style.cursor = "pointer";
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-weight:700">${dep}</div>
+            <div class="badge status-pending">${rows.length} tickets</div>
+          </div>
+          <div style="margin-top:8px;color:var(--muted);font-size:13px">Open: ${open} • Pending: ${pending} • Resolved: ${resolved}</div>
+        `;
+        card.addEventListener("click", () => {
+          document.getElementById("dept-select").value = dep;
+          currentDept = dep;
+          updateAll();
+          document.querySelectorAll("#sidebar a").forEach(x => x.classList.remove("active"));
+          document.querySelector('[data-tab="tickets"]').classList.add("active");
+          document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+          document.getElementById("tab-tickets").classList.add("active");
+        });
+        grid.appendChild(card);
+      });
+    }
+    function updateAll() {
+      const base = baseTickets();
+      renderTickets(base);
+      ticketMetrics(base);
+      updateCharts();
+      renderDepartments();
+    }
+    function init() {
+      initSidebar();
+      initTopSearch();
+      initTickets();
+      initCustomers();
+      initKB();
+      renderDepartments();
+      initSettings();
+    }
+    init();
+  </script>
+</body>
+</html>
